@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockBase | Inventory Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="app-header">
+        <div class="container header-flex">
+            <div class="header-text">
+                <h1><i class="ri-box-3-line"></i> StockBase Inventory</h1>
+                <p>Demonstrating full Create, Read, Update, and Delete workflows with SQL integration.</p>
+            </div>
+            <div class="header-image">
+                <img src="assets/hero.png" alt="Warehouse Inventory 3D">
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="crud-layout">
+            <!-- Create / Update Form -->
+            <section class="form-section">
+                <h2 id="form-title">Add New Product</h2>
+                <form id="product-form">
+                    <input type="hidden" id="product-id">
+                    
+                    <div class="form-group">
+                        <label for="product-name">Product Name *</label>
+                        <input type="text" id="product-name" required placeholder="e.g. Wireless Mouse">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="product-desc">Description</label>
+                        <textarea id="product-desc" rows="3" placeholder="Brief description..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submit-btn" class="btn btn-primary"><i class="ri-save-line"></i> Save Product</button>
+                        <button type="button" id="cancel-btn" class="btn btn-secondary hidden"><i class="ri-close-line"></i> Cancel</button>
+                    </div>
+                    <div id="form-msg" class="msg"></div>
+                </form>
+            </section>
+
+            <!-- Data List -->
+            <section class="list-section">
+                <div class="list-header">
+                    <h2>Inventory List</h2>
+                    <span id="item-count" class="badge">0 items</span>
+                </div>
+                
+                <div class="table-container">
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-body">
+                            <!-- Rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="loading-indicator" class="text-center">Loading inventory...</div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightDash | REST API Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>InsightDash</h2>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="active"><a href="#"><i class="ri-group-line"></i> Users</a></li>
+                <li><a href="#"><i class="ri-bar-chart-box-line"></i> Analytics</a></li>
+                <li><a href="#"><i class="ri-settings-4-line"></i> Settings</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search users by name...">
+                </div>
+                <div class="user-profile">
+                    <img src="assets/avatar.png" alt="Admin">
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="header-actions">
+                    <h1>User Directory</h1>
+                    <button id="refresh-btn" class="btn">Refresh Data</button>
+                </div>
+
+                <div id="loading-state" class="state-container">
+                    <div class="spinner"></div>
+                    <p>Loading data...</p>
+                </div>
+
+                <div id="error-state" class="state-container hidden">
+                    <p class="error-msg"></p>
+                    <button id="retry-btn" class="btn">Retry</button>
+                </div>
+
+                <div id="dashboard-container" class="grid-container hidden">
+                    <!-- Cards will be injected here -->
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="js/script.js"></script>
+</body>
+</html>

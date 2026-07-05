@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova UI | Modern Web Application</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Nova UI</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="menu-toggle" aria-label="Toggle Navigation">
+            <span class="hamburger"></span>
+        </button>
+    </nav>
+
+    <header id="home" class="hero">
+        <div class="hero-content">
+            <h1>Build The Future</h1>
+            <p>Empowering your digital presence with modern, responsive, and dynamic web applications.</p>
+            <a href="#contact" class="btn btn-primary">Get Started</a>
+        </div>
+        <div class="hero-image">
+            <img src="assets/hero.png" alt="Nova UI Futuristic Tech Illustration">
+        </div>
+    </header>
+
+    <main>
+        <section id="features" class="features-section">
+            <div class="container">
+                <h2>Our Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="icon"><i class="ri-computer-line"></i></div>
+                        <h3>Fully Responsive</h3>
+                        <p>Our layouts seamlessly adapt to any screen size, ensuring a flawless user experience across all devices.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon"><i class="ri-flashlight-line"></i></div>
+                        <h3>High Performance</h3>
+                        <p>Optimized for speed, our applications load instantly and perform complex DOM manipulations effortlessly.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon"><i class="ri-palette-line"></i></div>
+                        <h3>Modern Aesthetics</h3>
+                        <p>We leverage semantic HTML5 and cutting-edge CSS3 to deliver beautiful, accessible user interfaces.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact-section">
+            <div class="container">
+                <h2>Contact Us</h2>
+                <form id="contact-form" class="contact-form">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                    <div id="form-feedback" class="feedback"></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; <span id="year"></span> Nova UI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
