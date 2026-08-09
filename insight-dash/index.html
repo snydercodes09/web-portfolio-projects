@@ -1,58 +1,869 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-accent="blue">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InsightDash | REST API Dashboard</title>
+    <title>InsightDash | REST API Dashboard & Analytics</title>
     <link rel="stylesheet" href="css/style.css">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <div class="dashboard">
-        <aside class="sidebar">
+        
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <h2>InsightDash</h2>
+                <div class="brand-logo">
+                    <div class="logo-icon"><i class="ri-dashboard-3-fill"></i></div>
+                    <div class="brand-text">
+                        <h2>InsightDash</h2>
+                        <span class="badge-tag">REST v1.0</span>
+                    </div>
+                </div>
+                <button class="mobile-close-btn" id="mobile-close-btn" aria-label="Close sidebar">
+                    <i class="ri-close-line"></i>
+                </button>
             </div>
-            <ul class="sidebar-nav">
-                <li class="active"><a href="#"><i class="ri-group-line"></i> Users</a></li>
-                <li><a href="#"><i class="ri-bar-chart-box-line"></i> Analytics</a></li>
-                <li><a href="#"><i class="ri-settings-4-line"></i> Settings</a></li>
-            </ul>
+
+            <nav class="sidebar-nav-container">
+                <div class="nav-label">Main Menu</div>
+                <ul class="sidebar-nav">
+                    <li class="nav-item active" data-view="users">
+                        <a href="#users" id="nav-users">
+                            <i class="ri-group-line"></i>
+                            <span>Users</span>
+                            <span class="nav-badge" id="users-count-badge">10</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-view="analytics">
+                        <a href="#analytics" id="nav-analytics">
+                            <i class="ri-bar-chart-box-line"></i>
+                            <span>Analytics</span>
+                            <span class="nav-badge live-pulse">Live</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-view="settings">
+                        <a href="#settings" id="nav-settings">
+                            <i class="ri-settings-4-line"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-label">System Info</div>
+                <div class="sidebar-status-card">
+                    <div class="status-indicator">
+                        <span class="status-dot pulse"></span>
+                        <span class="status-label">API Status</span>
+                    </div>
+                    <div class="status-value" id="sidebar-api-status">Operational (200 OK)</div>
+                    <div class="status-meta">Latency: <span id="sidebar-api-latency">42ms</span></div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-mini-card">
+                    <img src="assets/avatar.png" alt="Admin Avatar" id="sidebar-user-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Alex+Morgan&background=3b82f6&color=fff'">
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-user-name">Alex Morgan</div>
+                        <div class="user-role" id="sidebar-user-role">Super Admin</div>
+                    </div>
+                </div>
+                <button class="theme-toggle-btn" id="quick-theme-toggle" title="Toggle Theme">
+                    <i class="ri-sun-line light-icon"></i>
+                    <i class="ri-moon-line dark-icon"></i>
+                </button>
+            </div>
         </aside>
 
         <main class="main-content">
+            
             <header class="topbar">
-                <div class="search-bar">
-                    <input type="text" id="search-input" placeholder="Search users by name...">
+                <div class="topbar-left">
+                    <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Toggle navigation menu">
+                        <i class="ri-menu-2-line"></i>
+                    </button>
+                    <div class="search-bar">
+                        <i class="ri-search-line search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search users by name, email, or company...">
+                        <kbd class="search-shortcut">/</kbd>
+                        <button class="search-clear-btn hidden" id="search-clear-btn" aria-label="Clear search">
+                            <i class="ri-close-circle-fill"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="user-profile">
-                    <img src="assets/avatar.png" alt="Admin">
+
+                <div class="topbar-right">
+                    <div class="api-pill-badge" id="topbar-api-pill">
+                        <span class="status-dot"></span>
+                        <span>API Connected</span>
+                    </div>
+
+                    <button class="action-icon-btn" id="header-theme-toggle" title="Switch Theme">
+                        <i class="ri-sun-line light-icon"></i>
+                        <i class="ri-moon-line dark-icon"></i>
+                    </button>
+
+                    <div class="notification-wrapper">
+                        <button class="action-icon-btn" id="notification-btn" title="Notifications">
+                            <i class="ri-notification-3-line"></i>
+                            <span class="notification-indicator"></span>
+                        </button>
+                        <div class="notification-dropdown hidden" id="notification-dropdown">
+                            <div class="dropdown-header">
+                                <h4>Notifications</h4>
+                                <span class="badge">3 New</span>
+                            </div>
+                            <ul class="notification-list">
+                                <li class="notification-item unread">
+                                    <i class="ri-check-double-line success-icon"></i>
+                                    <div class="notif-text">
+                                        <p>REST API synced users successfully.</p>
+                                        <span>Just now</span>
+                                    </div>
+                                </li>
+                                <li class="notification-item unread">
+                                    <i class="ri-bar-chart-2-line info-icon"></i>
+                                    <div class="notif-text">
+                                        <p>Analytics telemetry computed.</p>
+                                        <span>5 mins ago</span>
+                                    </div>
+                                </li>
+                                <li class="notification-item">
+                                    <i class="ri-shield-check-line success-icon"></i>
+                                    <div class="notif-text">
+                                        <p>API Endpoint latency optimal (38ms).</p>
+                                        <span>1 hour ago</span>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="dropdown-footer">
+                                <button id="mark-all-read-btn">Mark all as read</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="user-profile-btn" id="user-profile-trigger">
+                        <img src="assets/avatar.png" alt="Admin" id="topbar-user-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Alex+Morgan&background=3b82f6&color=fff'">
+                        <span class="user-profile-name" id="topbar-user-name">Alex Morgan</span>
+                    </div>
                 </div>
             </header>
 
             <div class="content-area">
-                <div class="header-actions">
-                    <h1>User Directory</h1>
-                    <button id="refresh-btn" class="btn">Refresh Data</button>
-                </div>
+                
+                <section id="view-users" class="dashboard-view active-view">
+                    <div class="header-actions">
+                        <div class="header-title-group">
+                            <h1>User Directory</h1>
+                            <p class="subtitle">Live REST API directory powered by JSONPlaceholder</p>
+                        </div>
+                        <div class="header-buttons">
+                            <div class="view-mode-toggle">
+                                <button class="mode-btn active" id="mode-grid-btn" title="Grid View">
+                                    <i class="ri-grid-fill"></i>
+                                </button>
+                                <button class="mode-btn" id="mode-table-btn" title="Table View">
+                                    <i class="ri-table-line"></i>
+                                </button>
+                            </div>
+                            <button id="add-user-btn" class="btn btn-secondary">
+                                <i class="ri-user-add-line"></i> Add User
+                            </button>
+                            <button id="refresh-btn" class="btn btn-primary">
+                                <i class="ri-refresh-line"></i> Refresh Data
+                            </button>
+                        </div>
+                    </div>
 
-                <div id="loading-state" class="state-container">
-                    <div class="spinner"></div>
-                    <p>Loading data...</p>
-                </div>
+                    <div class="quick-stats-ribbon">
+                        <div class="stat-pill">
+                            <i class="ri-user-3-line"></i>
+                            <div>
+                                <span class="stat-pill-num" id="stat-total-users">0</span>
+                                <span class="stat-pill-label">Total Users</span>
+                            </div>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="ri-building-line"></i>
+                            <div>
+                                <span class="stat-pill-num" id="stat-total-companies">0</span>
+                                <span class="stat-pill-label">Organizations</span>
+                            </div>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="ri-map-pin-2-line"></i>
+                            <div>
+                                <span class="stat-pill-num" id="stat-total-cities">0</span>
+                                <span class="stat-pill-label">Cities</span>
+                            </div>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="ri-global-line"></i>
+                            <div>
+                                <span class="stat-pill-num" id="stat-total-domains">0</span>
+                                <span class="stat-pill-label">Domains</span>
+                            </div>
+                        </div>
+                    </div>
 
-                <div id="error-state" class="state-container hidden">
-                    <p class="error-msg"></p>
-                    <button id="retry-btn" class="btn">Retry</button>
-                </div>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label for="company-filter"><i class="ri-filter-3-line"></i> Filter Company:</label>
+                            <select id="company-filter">
+                                <option value="all">All Companies</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="sort-select"><i class="ri-sort-asc"></i> Sort By:</label>
+                            <select id="sort-select">
+                                <option value="name-asc">Name (A - Z)</option>
+                                <option value="name-desc">Name (Z - A)</option>
+                                <option value="company-asc">Company (A - Z)</option>
+                                <option value="id-asc">User ID (Lowest first)</option>
+                            </select>
+                        </div>
+                        <div class="filter-results-text" id="filter-results-count">Showing all users</div>
+                    </div>
 
-                <div id="dashboard-container" class="grid-container hidden">
-                    <!-- Cards will be injected here -->
-                </div>
+                    <div id="loading-state" class="state-container">
+                        <div class="spinner"></div>
+                        <p class="state-title">Fetching REST API Data...</p>
+                        <p class="state-subtitle">Connecting to JSONPlaceholder endpoint</p>
+                    </div>
+
+                    <div id="error-state" class="state-container hidden">
+                        <div class="error-icon"><i class="ri-error-warning-line"></i></div>
+                        <p class="error-msg"></p>
+                        <button id="retry-btn" class="btn btn-primary"><i class="ri-restart-line"></i> Retry Connection</button>
+                    </div>
+
+                    <div id="dashboard-container" class="grid-container hidden">
+                        
+                    </div>
+
+                    <div id="table-container" class="table-container hidden">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Company</th>
+                                    <th>City</th>
+                                    <th>Website</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="view-analytics" class="dashboard-view hidden">
+                    <div class="header-actions">
+                        <div class="header-title-group">
+                            <h1>Platform Analytics</h1>
+                            <p class="subtitle">Real-time telemetry, user activity distribution, and API performance</p>
+                        </div>
+                        <div class="header-buttons">
+                            <div class="timeframe-selector">
+                                <button class="time-btn active" data-time="7d">7 Days</button>
+                                <button class="time-btn" data-time="30d">30 Days</button>
+                                <button class="time-btn" data-time="90d">90 Days</button>
+                                <button class="time-btn" data-time="all">All Time</button>
+                            </div>
+                            <button id="export-analytics-btn" class="btn btn-secondary">
+                                <i class="ri-download-2-line"></i> Export JSON
+                            </button>
+                            <button id="refresh-analytics-btn" class="btn btn-primary">
+                                <i class="ri-refresh-line"></i> Re-Calculate
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="analytics-kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Total Users</span>
+                                <div class="kpi-icon-box blue"><i class="ri-group-line"></i></div>
+                            </div>
+                            <div class="kpi-value" id="kpi-users-count">10</div>
+                            <div class="kpi-trend positive">
+                                <i class="ri-arrow-up-line"></i> <span>+100% API coverage</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">User Posts Analyzed</span>
+                                <div class="kpi-icon-box purple"><i class="ri-article-line"></i></div>
+                            </div>
+                            <div class="kpi-value" id="kpi-posts-count">100</div>
+                            <div class="kpi-trend positive">
+                                <i class="ri-arrow-up-line"></i> <span>10 posts avg / user</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Task Completion Rate</span>
+                                <div class="kpi-icon-box green"><i class="ri-checkbox-circle-line"></i></div>
+                            </div>
+                            <div class="kpi-value" id="kpi-todos-rate">45.0%</div>
+                            <div class="kpi-trend positive">
+                                <i class="ri-check-line"></i> <span id="kpi-todos-fraction">90 / 200 Todos</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Avg API Latency</span>
+                                <div class="kpi-icon-box orange"><i class="ri-flashlight-line"></i></div>
+                            </div>
+                            <div class="kpi-value" id="kpi-latency-val">44ms</div>
+                            <div class="kpi-trend positive">
+                                <i class="ri-pulse-line"></i> <span>99.98% Uptime</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        
+                        <div class="chart-card">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3>User Content Volume</h3>
+                                    <p class="chart-subtitle">Distribution of published posts per user</p>
+                                </div>
+                                <span class="chart-badge">Posts API</span>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-user-posts"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3>Todo Task Status</h3>
+                                    <p class="chart-subtitle">Aggregated completion vs pending tasks</p>
+                                </div>
+                                <span class="chart-badge">Todos API</span>
+                            </div>
+                            <div class="chart-wrapper doughnut-wrapper">
+                                <canvas id="chart-task-status"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card full-width">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3>API Traffic & Performance History</h3>
+                                    <p class="chart-subtitle">Synthetic simulated traffic requests & latency tracking (24h period)</p>
+                                </div>
+                                <div class="chart-legend-custom">
+                                    <span class="legend-dot primary"></span> Requests
+                                    <span class="legend-dot secondary"></span> Latency (ms)
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-traffic-timeline"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3>Company Distribution</h3>
+                                    <p class="chart-subtitle">User headcount by organization</p>
+                                </div>
+                                <span class="chart-badge">Organizations</span>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-companies"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3>Top Email TLDs</h3>
+                                    <p class="chart-subtitle">User email domains (.biz, .tv, .io, .org, .net)</p>
+                                </div>
+                                <span class="chart-badge">Domains</span>
+                            </div>
+                            <div class="chart-wrapper doughnut-wrapper">
+                                <canvas id="chart-domains"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="logs-section">
+                        <div class="logs-header">
+                            <h3>Recent API Request Logs</h3>
+                            <button class="btn-text" id="clear-logs-btn"><i class="ri-delete-bin-line"></i> Clear Logs</button>
+                        </div>
+                        <div class="logs-table-wrapper">
+                            <table class="logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Endpoint</th>
+                                        <th>Status</th>
+                                        <th>Response Time</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="api-logs-tbody">
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-settings" class="dashboard-view hidden">
+                    <div class="header-actions">
+                        <div class="header-title-group">
+                            <h1>System Settings</h1>
+                            <p class="subtitle">Manage dashboard appearance, API configurations, and user profile</p>
+                        </div>
+                        <div class="header-buttons">
+                            <button id="reset-settings-btn" class="btn btn-secondary">
+                                <i class="ri-restart-line"></i> Reset to Defaults
+                            </button>
+                            <button id="save-settings-btn" class="btn btn-primary">
+                                <i class="ri-save-3-line"></i> Save All Changes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-container">
+                        
+                        <div class="settings-tabs-sidebar">
+                            <button class="settings-tab-btn active" data-tab="tab-appearance">
+                                <i class="ri-palette-line"></i>
+                                <div>
+                                    <span class="tab-title">Appearance</span>
+                                    <span class="tab-desc">Themes, accent colors & styling</span>
+                                </div>
+                            </button>
+                            <button class="settings-tab-btn" data-tab="tab-profile">
+                                <i class="ri-user-settings-line"></i>
+                                <div>
+                                    <span class="tab-title">Admin Profile</span>
+                                    <span class="tab-desc">Name, role & credentials</span>
+                                </div>
+                            </button>
+                            <button class="settings-tab-btn" data-tab="tab-api">
+                                <i class="ri-server-line"></i>
+                                <div>
+                                    <span class="tab-title">API & Integrations</span>
+                                    <span class="tab-desc">Endpoints, caching & intervals</span>
+                                </div>
+                            </button>
+                            <button class="settings-tab-btn" data-tab="tab-notifications">
+                                <i class="ri-notification-badge-line"></i>
+                                <div>
+                                    <span class="tab-title">Notifications</span>
+                                    <span class="tab-desc">Alerts, sounds & reports</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="settings-panels-wrapper">
+                            
+                            <div class="settings-panel active" id="tab-appearance">
+                                <div class="panel-section">
+                                    <h3>Theme Mode</h3>
+                                    <p class="section-desc">Select your preferred dashboard visual theme.</p>
+                                    <div class="theme-picker-grid">
+                                        <label class="theme-card-option" data-theme-val="dark">
+                                            <input type="radio" name="theme-radio" value="dark" checked>
+                                            <div class="theme-card-box dark-preview">
+                                                <div class="preview-header"></div>
+                                                <div class="preview-content">
+                                                    <div class="preview-sidebar"></div>
+                                                    <div class="preview-cards">
+                                                        <span></span><span></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="theme-option-info">
+                                                <i class="ri-moon-fill"></i>
+                                                <span>Dark Mode</span>
+                                            </div>
+                                        </label>
+
+                                        <label class="theme-card-option" data-theme-val="light">
+                                            <input type="radio" name="theme-radio" value="light">
+                                            <div class="theme-card-box light-preview">
+                                                <div class="preview-header"></div>
+                                                <div class="preview-content">
+                                                    <div class="preview-sidebar"></div>
+                                                    <div class="preview-cards">
+                                                        <span></span><span></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="theme-option-info">
+                                                <i class="ri-sun-fill"></i>
+                                                <span>Light Mode</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="panel-section">
+                                    <h3>Accent Color</h3>
+                                    <p class="section-desc">Choose a dynamic brand color palette for buttons, links, and highlights.</p>
+                                    <div class="accent-palette-picker">
+                                        <button class="accent-color-btn active" data-accent="blue" style="--accent-swatch: #3b82f6;" title="Electric Blue">
+                                            <i class="ri-check-line"></i>
+                                        </button>
+                                        <button class="accent-color-btn" data-accent="emerald" style="--accent-swatch: #10b981;" title="Emerald Teal">
+                                            <i class="ri-check-line"></i>
+                                        </button>
+                                        <button class="accent-color-btn" data-accent="purple" style="--accent-swatch: #8b5cf6;" title="Royal Purple">
+                                            <i class="ri-check-line"></i>
+                                        </button>
+                                        <button class="accent-color-btn" data-accent="orange" style="--accent-swatch: #f59e0b;" title="Sunset Amber">
+                                            <i class="ri-check-line"></i>
+                                        </button>
+                                        <button class="accent-color-btn" data-accent="pink" style="--accent-swatch: #ec4899;" title="Cyber Pink">
+                                            <i class="ri-check-line"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="panel-section">
+                                    <h3>UI Preferences</h3>
+                                    <div class="setting-toggle-row">
+                                        <div>
+                                            <div class="toggle-title">Card Hover Animations</div>
+                                            <div class="toggle-desc">Enable smooth 3D micro-animations on user cards and widgets</div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="setting-anim-toggle" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="setting-toggle-row">
+                                        <div>
+                                            <div class="toggle-title">Compact Grid View</div>
+                                            <div class="toggle-desc">Reduce card padding and spacing for high-density screens</div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="setting-compact-toggle">
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-panel" id="tab-profile">
+                                <div class="panel-section">
+                                    <h3>Profile Details</h3>
+                                    <p class="section-desc">Manage the administrator identity shown throughout InsightDash.</p>
+
+                                    <div class="profile-avatar-row">
+                                        <img src="assets/avatar.png" alt="Profile" id="settings-avatar-preview" onerror="this.src='https://ui-avatars.com/api/?name=Alex+Morgan&background=3b82f6&color=fff'">
+                                        <div class="avatar-controls">
+                                            <button class="btn btn-secondary btn-sm" id="preset-avatar-1">Avatar 1</button>
+                                            <button class="btn btn-secondary btn-sm" id="preset-avatar-2">Avatar 2</button>
+                                            <button class="btn btn-secondary btn-sm" id="preset-avatar-3">Avatar 3</button>
+                                            <p class="input-hint">Click a preset to quickly switch your display avatar</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="admin-name-input">Full Name</label>
+                                            <input type="text" id="admin-name-input" value="Alex Morgan" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-email-input">Admin Email</label>
+                                            <input type="email" id="admin-email-input" value="alex.morgan@insightdash.io" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-role-input">Role / Title</label>
+                                            <input type="text" id="admin-role-input" value="Super Admin" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-timezone-select">Timezone</label>
+                                            <select id="admin-timezone-select" class="form-control">
+                                                <option value="UTC-5">UTC-5 (Eastern Time)</option>
+                                                <option value="UTC+0">UTC+0 (London, GMT)</option>
+                                                <option value="UTC+1">UTC+1 (Central Europe)</option>
+                                                <option value="UTC+5:30" selected>UTC+5:30 (India Standard Time)</option>
+                                                <option value="UTC+8">UTC+8 (Singapore, Beijing)</option>
+                                                <option value="UTC-8">UTC-8 (Pacific Time)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-panel" id="tab-api">
+                                <div class="panel-section">
+                                    <h3>REST API Source Configuration</h3>
+                                    <p class="section-desc">Customize endpoint paths and configure auto-refresh policies.</p>
+
+                                    <div class="form-group">
+                                        <label for="api-base-url-input">Base API URL</label>
+                                        <div class="input-with-action">
+                                            <input type="text" id="api-base-url-input" value="https://jsonplaceholder.typicode.com" class="form-control">
+                                            <button class="btn btn-secondary" id="test-api-conn-btn">
+                                                <i class="ri-radar-line"></i> Test Ping
+                                            </button>
+                                        </div>
+                                        <p class="input-hint" id="api-test-status">Endpoint default: JSONPlaceholder (Supports /users, /posts, /todos)</p>
+                                    </div>
+
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="auto-refresh-select">Background Auto-Refresh</label>
+                                            <select id="auto-refresh-select" class="form-control">
+                                                <option value="0">Disabled (Manual Refresh)</option>
+                                                <option value="30000">Every 30 seconds</option>
+                                                <option value="60000">Every 1 minute</option>
+                                                <option value="300000">Every 5 minutes</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="request-timeout-select">Request Timeout</label>
+                                            <select id="request-timeout-select" class="form-control">
+                                                <option value="5000">5 seconds</option>
+                                                <option value="10000" selected>10 seconds</option>
+                                                <option value="30000">30 seconds</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="panel-section">
+                                    <h3>Data Storage & Cache</h3>
+                                    <div class="setting-toggle-row">
+                                        <div>
+                                            <div class="toggle-title">Local Cache Storage</div>
+                                            <div class="toggle-desc">Store fetched REST API records in localStorage for offline availability</div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="setting-cache-toggle" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="action-row-buttons">
+                                        <button class="btn btn-secondary btn-sm" id="clear-cache-btn">
+                                            <i class="ri-delete-bin-2-line"></i> Purge Local Cache
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm" id="seed-mock-user-btn">
+                                            <i class="ri-magic-line"></i> Generate Sample Test User
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-panel" id="tab-notifications">
+                                <div class="panel-section">
+                                    <h3>Notification Alerts</h3>
+                                    <p class="section-desc">Manage which system events produce popover alerts and toast toasts.</p>
+
+                                    <div class="setting-toggle-row">
+                                        <div>
+                                            <div class="toggle-title">API Synchronization Alerts</div>
+                                            <div class="toggle-desc">Notify when user directory or analytics data refreshes</div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="notif-sync-toggle" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="setting-toggle-row">
+                                        <div>
+                                            <div class="toggle-title">Error & Failure Warnings</div>
+                                            <div class="toggle-desc">Show immediate toast banners when API fetches fail or timeout</div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="notif-error-toggle" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="setting-toggle-row">
+                                        <div>
+                                            <div class="toggle-title">Toast Feedback Popups</div>
+                                            <div class="toggle-desc">Display floating confirmations on all user actions</div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="notif-toast-toggle" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </main>
     </div>
+
+    <div class="modal-backdrop hidden" id="user-detail-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-header-profile">
+                    <div class="modal-avatar" id="modal-user-avatar">JD</div>
+                    <div>
+                        <h2 id="modal-user-name">User Name</h2>
+                        <span class="modal-username" id="modal-user-username">@username</span>
+                    </div>
+                </div>
+                <button class="modal-close-btn" id="modal-close-btn" aria-label="Close modal">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="modal-tabs-nav">
+                    <button class="modal-tab-btn active" data-modaltab="tab-info">
+                        <i class="ri-information-line"></i> Overview
+                    </button>
+                    <button class="modal-tab-btn" data-modaltab="tab-posts">
+                        <i class="ri-article-line"></i> Posts (<span id="modal-posts-count">0</span>)
+                    </button>
+                </div>
+
+                <div class="modal-tab-content active" id="modal-tab-info">
+                    <div class="modal-info-grid">
+                        <div class="info-section">
+                            <h4><i class="ri-contacts-line"></i> Contact Details</h4>
+                            <div class="info-item">
+                                <span class="label">Email:</span>
+                                <a href="#" id="modal-user-email" class="value link">email@example.com</a>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Phone:</span>
+                                <span id="modal-user-phone" class="value">1-234-567-890</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Website:</span>
+                                <a href="#" target="_blank" id="modal-user-website" class="value link">example.com</a>
+                            </div>
+                        </div>
+
+                        <div class="info-section">
+                            <h4><i class="ri-building-line"></i> Company</h4>
+                            <div class="info-item">
+                                <span class="label">Name:</span>
+                                <span id="modal-user-company" class="value font-bold">Company Name</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Phrase:</span>
+                                <span id="modal-user-catchphrase" class="value italic">"Catchphrase here"</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Focus:</span>
+                                <span id="modal-user-bs" class="value">Business strategy</span>
+                            </div>
+                        </div>
+
+                        <div class="info-section full-width">
+                            <h4><i class="ri-map-pin-line"></i> Address & Location</h4>
+                            <div class="address-box">
+                                <div id="modal-user-address">123 Street, City, Zipcode</div>
+                                <a href="#" target="_blank" id="modal-user-maps-link" class="btn btn-secondary btn-sm">
+                                    <i class="ri-map-2-line"></i> View on Google Maps
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-tab-content" id="modal-tab-posts">
+                    <div id="modal-posts-loading" class="state-container">
+                        <div class="spinner"></div>
+                        <p>Loading user posts...</p>
+                    </div>
+                    <div id="modal-posts-list" class="modal-posts-list hidden">
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-close-footer-btn">Close</button>
+                <button class="btn btn-primary" id="modal-send-email-btn">
+                    <i class="ri-mail-send-line"></i> Contact User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="add-user-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2><i class="ri-user-add-line"></i> Add New User</h2>
+                <button class="modal-close-btn" id="add-user-close-btn" aria-label="Close modal">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <form id="add-user-form">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="new-user-name">Full Name *</label>
+                            <input type="text" id="new-user-name" required placeholder="e.g. John Doe" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-username">Username *</label>
+                            <input type="text" id="new-user-username" required placeholder="e.g. johndoe" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-email">Email Address *</label>
+                            <input type="email" id="new-user-email" required placeholder="e.g. john@example.com" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-phone">Phone Number</label>
+                            <input type="text" id="new-user-phone" placeholder="e.g. +1 555-0199" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-company">Company Name</label>
+                            <input type="text" id="new-user-company" placeholder="e.g. Acme Innovations" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-website">Website</label>
+                            <input type="text" id="new-user-website" placeholder="e.g. acme.io" class="form-control">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="new-user-city">City</label>
+                            <input type="text" id="new-user-city" placeholder="e.g. San Francisco" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="add-user-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ri-check-line"></i> Save User to Directory
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
     <script src="js/script.js"></script>
 </body>
 </html>
